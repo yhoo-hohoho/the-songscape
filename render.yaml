@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: songscape
+    runtime: python
+    plan: free
+    buildCommand: python -m compileall songscape-app && test -f data/songscape.db
+    startCommand: python songscape-app/server.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8

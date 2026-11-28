@@ -1,0 +1,9 @@
+{
+  "source": "https://raw.githubusercontent.com/mhollingshead/billboard-hot-100/main/all.json",
+  "retrieved_at_utc": "2026-11-27T08:16:22+00:00",
+  "archive_sha256": "8d5039cb7519697bbb9d58eb4c8afe641058ba6114a36c6d2da58e0e41c76078",
+  "chart_weeks": 3565,
+  "chart_entries": 356487,
+  "unique_title_artist_pairs": 32778,
+  "database": "data/songscape.db"
+}

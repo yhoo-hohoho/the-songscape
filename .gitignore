@@ -1,0 +1,17 @@
+# Keep the deployment repository small. The app only needs the SQLite database.
+data/raw/
+data/cleaned/
+songscape-app/__pycache__/
+songscape-app/*.log
+songscape-app/*.err.log
+songscape-app/*.out.log
+songscape-app/spotify-check.png
+.chart-data-*/
+build/
+outputs/
+echo-atlas-demo/
+mockups/
+*.pyc
+.env
+.venv/
+venv/
