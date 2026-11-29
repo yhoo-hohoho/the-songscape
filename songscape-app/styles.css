@@ -2083,10 +2083,41 @@ body { min-width: 320px; font-family: var(--sg-serif); }
 .spotify-context b { color: var(--lab-acid); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .shelf-book[aria-hidden="true"] { cursor: default; pointer-events: none; }
 
-/* A short paper-turn makes the book change feel physical while each page remains readable. */
+/* The old right sheet crosses the spine to the left, like a physical book page. */
 body[data-turn="forward"] .atlas-view .popbook__page--right {
+  animation: atlas-next-page-reveal 730ms cubic-bezier(.2, .78, .18, 1);
+}
+
+.popbook__turning-sheet {
+  position: absolute;
+  z-index: 24;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(89, 57, 25, .58);
+  border-left: 0;
+  background: var(--sg-paper);
+  box-shadow: -6px 2px 14px rgba(67, 40, 21, .24);
+  clip-path: polygon(0 0, 100% 1%, 100% 98%, 0 100%);
   transform-origin: left center;
-  animation: atlas-paper-turn-forward 640ms cubic-bezier(.2, .78, .18, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: atlas-sheet-right-to-left 730ms cubic-bezier(.2, .78, .18, 1) both;
+}
+
+.popbook__turning-sheet > * { backface-visibility: hidden; }
+
+.popbook__turning-sheet::after {
+  position: absolute;
+  z-index: 28;
+  inset: 0;
+  content: "";
+  background: radial-gradient(circle at 45% 17%, rgba(255, 250, 223, .64), transparent 34%), linear-gradient(137deg, #fff4d5, #edd39a);
+  box-shadow: inset 0 0 48px rgba(115, 76, 33, .13);
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
 }
 
 body[data-turn="back"] .atlas-view .popbook__page--right {
@@ -2120,6 +2151,18 @@ body[data-turn="back"] .atlas-view .popbook__page--left::after {
   0% { opacity: .3; transform: perspective(1350px) rotateY(-38deg) translateX(-18px); }
   45% { opacity: .98; transform: perspective(1350px) rotateY(-7deg) translateX(4px); }
   100% { opacity: 1; transform: perspective(1350px) rotateY(0) translateX(0); }
+}
+
+@keyframes atlas-next-page-reveal {
+  0%, 42% { opacity: 0; transform: translateX(7px); }
+  75% { opacity: .72; }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes atlas-sheet-right-to-left {
+  0% { box-shadow: -6px 2px 14px rgba(67, 40, 21, .24); transform: perspective(1700px) rotateY(0deg); }
+  45% { box-shadow: 15px 5px 24px rgba(52, 31, 17, .32); }
+  100% { box-shadow: 7px 3px 13px rgba(67, 40, 21, .14); transform: perspective(1700px) rotateY(-180deg); }
 }
 
 @keyframes atlas-paper-turn-back {

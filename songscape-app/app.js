@@ -4,7 +4,7 @@
   const app = document.getElementById("app");
   const songs = window.SONGSCAPE_SONGS || {};
   const defaultSongId = "all-too-well-10-minute-version";
-  const state = { view: "room", track: null, atlasSongId: defaultSongId, query: "", results: [], searching: false, error: "", page: 0, turn: "", constructionTitle: "", building: false, made: false, draft: { line: "", detail: "", place: "", scent: "", space: "" } };
+  const state = { view: "room", track: null, atlasSongId: defaultSongId, query: "", results: [], searching: false, error: "", page: 0, turn: "", turningPage: null, constructionTitle: "", building: false, made: false, draft: { line: "", detail: "", place: "", scent: "", space: "" } };
 
   const esc = (value = "") => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;");
   const date = (value) => value ? new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${value}T12:00:00`)) : "—";
@@ -336,9 +336,14 @@
     return `<div class="book-paper-scene book-paper-scene--${esc(kind)}"><span class="scene-sky"></span><span class="scene-ground"></span><span class="scene-shadow"></span>${objects}${cat(cats[kind] || "paper-cat--road")}<span class="scene-cutout scene-cutout--one"></span><span class="scene-cutout scene-cutout--two"></span></div>`;
   }
 
+  function atlasScenePage(page, pageIndex, className = "popbook__page--right", hidden = false) {
+    return `<article class="popbook__page ${className}"${hidden ? ' aria-hidden="true"' : ""}>${scene(page, pageIndex)}<span class="popbook__page-number">${String(pageIndex + 1).padStart(2, "0")}</span></article>`;
+  }
+
   function atlas() {
     const item = song(), page = item.atlas.scenes[state.page] || item.atlas.scenes[0];
-    return `<main id="app-main" class="app-shell atlas-view atlas-view--enhanced atlas-view--${esc(item.atlas.palette || "red")}">${nav(false, `${item.title} · The Echo Atlas`)}<section class="atlas-main atlas-main--enhanced"><button class="back-link atlas-back" data-go="atlas-shelf">Back to the shelf</button><header class="atlas-intro atlas-intro--enhanced"><div><p class="eyebrow">The Echo Atlas · ${esc(item.artist)}</p><h1>${esc(item.atlas.bookTitle)}</h1></div><p>${esc(item.atlas.bookSubtitle)}<br><span>Four folded scenes held together by one small cat.</span></p></header><div class="popbook-stage"><div class="popbook-stage__glow"></div><div class="popbook" data-page="${state.page}"><div class="popbook__cover popbook__cover--left"><span>THE<br>ECHO<br>ATLAS</span></div><article class="popbook__page popbook__page--left"><div class="atlas-page-copy"><span class="atlas-page-kicker">Chapter ${esc(page.chapter)}</span><h2>${esc(page.title)}</h2><p class="scene-subtitle">${esc(page.subtitle)}</p><p>${esc(page.copy)}</p><div class="atlas-page-tags"><span>${esc(item.atlas.bookTitle)}</span><span>${esc(item.atlas.label)}</span><span>page ${state.page + 1} / ${item.atlas.scenes.length}</span></div></div><div class="page-count"><span>The Echo Atlas</span><span>${String(state.page + 1).padStart(2, "0")} — ${String(item.atlas.scenes.length).padStart(2, "0")}</span></div></article><article class="popbook__page popbook__page--right">${scene(page, state.page)}<span class="popbook__page-number">${String(state.page + 1).padStart(2, "0")}</span></article><div class="popbook__spine"></div><div class="popbook__cover popbook__cover--right"></div></div></div><div class="atlas-controls atlas-controls--enhanced"><div class="atlas-dots" role="tablist">${item.atlas.scenes.map((entry, index) => `<button data-page="${index}" aria-label="Open ${esc(entry.title)}" aria-current="${index === state.page}"></button>`).join("")}</div><div class="atlas-actions"><button class="cat-chart-return" data-go="lab" title="Return to The Breakout Lab">${cat("paper-cat--chart")}<span class="mini-chart-lines"><i></i><i></i><i></i></span><span>The Breakout Lab</span></button>${state.page === item.atlas.scenes.length - 1 ? `<button class="text-action" data-go="kept">Create The Kept Line</button>` : ""}<button class="round-action" data-step="-1" ${state.page === 0 ? "disabled" : ""} aria-label="Previous page">←</button><button class="round-action" data-step="1" ${state.page === item.atlas.scenes.length - 1 ? "disabled" : ""} aria-label="Next page">→</button></div></div></section></main>`;
+    const turningSheet = state.turningPage ? atlasScenePage(state.turningPage.page, state.turningPage.index, "popbook__turning-sheet", true) : "";
+    return `<main id="app-main" class="app-shell atlas-view atlas-view--enhanced atlas-view--${esc(item.atlas.palette || "red")}">${nav(false, `${item.title} · The Echo Atlas`)}<section class="atlas-main atlas-main--enhanced"><button class="back-link atlas-back" data-go="atlas-shelf">Back to the shelf</button><header class="atlas-intro atlas-intro--enhanced"><div><p class="eyebrow">The Echo Atlas · ${esc(item.artist)}</p><h1>${esc(item.atlas.bookTitle)}</h1></div><p>${esc(item.atlas.bookSubtitle)}<br><span>Four folded scenes held together by one small cat.</span></p></header><div class="popbook-stage"><div class="popbook-stage__glow"></div><div class="popbook" data-page="${state.page}"><div class="popbook__cover popbook__cover--left"><span>THE<br>ECHO<br>ATLAS</span></div><article class="popbook__page popbook__page--left"><div class="atlas-page-copy"><span class="atlas-page-kicker">Chapter ${esc(page.chapter)}</span><h2>${esc(page.title)}</h2><p class="scene-subtitle">${esc(page.subtitle)}</p><p>${esc(page.copy)}</p><div class="atlas-page-tags"><span>${esc(item.atlas.bookTitle)}</span><span>${esc(item.atlas.label)}</span><span>page ${state.page + 1} / ${item.atlas.scenes.length}</span></div></div><div class="page-count"><span>The Echo Atlas</span><span>${String(state.page + 1).padStart(2, "0")} — ${String(item.atlas.scenes.length).padStart(2, "0")}</span></div></article>${atlasScenePage(page, state.page)}${turningSheet}<div class="popbook__spine"></div><div class="popbook__cover popbook__cover--right"></div></div></div><div class="atlas-controls atlas-controls--enhanced"><div class="atlas-dots" role="tablist">${item.atlas.scenes.map((entry, index) => `<button data-page="${index}" aria-label="Open ${esc(entry.title)}" aria-current="${index === state.page}"></button>`).join("")}</div><div class="atlas-actions"><button class="cat-chart-return" data-go="lab" title="Return to The Breakout Lab">${cat("paper-cat--chart")}<span class="mini-chart-lines"><i></i><i></i><i></i></span><span>The Breakout Lab</span></button>${state.page === item.atlas.scenes.length - 1 ? `<button class="text-action" data-go="kept">Create The Kept Line</button>` : ""}<button class="round-action" data-step="-1" ${state.page === 0 ? "disabled" : ""} aria-label="Previous page">←</button><button class="round-action" data-step="1" ${state.page === item.atlas.scenes.length - 1 ? "disabled" : ""} aria-label="Next page">→</button></div></div></section></main>`;
   }
 
   function construction() {
@@ -380,6 +385,28 @@
     document.title = state.view === "room" ? "The Songscape" : `The Songscape · ${state.view.replace(/-/g, " ")}`;
     document.body.dataset.turn = state.view === "atlas" ? state.turn : "";
     window.scrollTo({ top: 0, behavior: "instant" });
+    const turningSheet = app.querySelector(".popbook__turning-sheet");
+    if (turningSheet) {
+      window.setTimeout(() => {
+        if (!turningSheet.isConnected) return;
+        state.turningPage = null;
+        state.turn = "";
+        document.body.dataset.turn = "";
+        turningSheet.remove();
+      }, 760);
+    }
+  }
+
+  function changeAtlasPage(nextPage) {
+    const currentPage = state.page;
+    if (nextPage === currentPage) return;
+    const movingForward = nextPage > currentPage;
+    state.turn = movingForward ? "forward" : "back";
+    state.turningPage = movingForward && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? { page: song().atlas.scenes[currentPage], index: currentPage }
+      : null;
+    state.page = nextPage;
+    render();
   }
 
   async function search(query) {
@@ -456,18 +483,13 @@
     if (track) return openTrack(track.dataset.trackId);
     const page = event.target.closest("button[data-page]");
     if (page) {
-      const nextPage = Number(page.dataset.page);
-      state.turn = nextPage > state.page ? "forward" : nextPage < state.page ? "back" : "open";
-      state.page = nextPage;
-      render();
+      changeAtlasPage(Number(page.dataset.page));
       return;
     }
     const step = event.target.closest("[data-step]");
     if (step) {
       const amount = Number(step.dataset.step);
-      state.turn = amount > 0 ? "forward" : "back";
-      state.page = Math.max(0, Math.min(song().atlas.scenes.length - 1, state.page + amount));
-      render();
+      changeAtlasPage(Math.max(0, Math.min(song().atlas.scenes.length - 1, state.page + amount)));
       return;
     }
     if (event.target.closest("[data-save]")) save();
